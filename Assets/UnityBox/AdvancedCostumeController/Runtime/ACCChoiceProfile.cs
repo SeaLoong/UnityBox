@@ -38,6 +38,7 @@ namespace UnityBox.AdvancedCostumeController
 
     [Tooltip("Infer shared color masks from compatible lilToon material variants during Generate.")]
     public bool GenerateColorMasks = true;
+    public ACCColorComparison ColorComparison;
     [HideInInspector] public List<GeneratedSlot> GeneratedSlots = new List<GeneratedSlot>();
     public List<Choice> Choices = new List<Choice>();
     [Tooltip("Object with the MA Merge Animator that drives the outfit preset buttons.")]

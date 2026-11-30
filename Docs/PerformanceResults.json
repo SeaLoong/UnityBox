@@ -3,6 +3,88 @@
   "editor": "2022.3.22f1",
   "editor_only_feature_notes": [
     {
+      "scope": "ACC 0.6.1 measured color optimization thresholds",
+      "date_local": "2026-12-01",
+      "package_git_tree": "0a767583692a5015a62e5c419d8929be92ba1438",
+      "dedicated_performance_run": true,
+      "player_run": true,
+      "scope_note": "Existing ACC generation and Animator benchmarks; PNG comparison runs on demand in the Editor.",
+      "measurements": [
+        {
+          "plugin": "AdvancedCostumeController",
+          "scenario": "persistent_outfit_parts_generation",
+          "correctness": "one outfit choice and two independently controlled parts per outfit",
+          "size": 2,
+          "samples": 5,
+          "median_ms": 245.66590000000002,
+          "p95_ms": 250.81830000000002,
+          "min_ms": 199.55880000000002,
+          "max_ms": 250.81830000000002,
+          "allocated_bytes_per_op": -1
+        },
+        {
+          "plugin": "AdvancedCostumeController",
+          "scenario": "animator_update",
+          "correctness": "real Animator changes outfit choice while preserving independent part controls",
+          "size": 2,
+          "samples": 9,
+          "median_ms": 0.01815859375,
+          "p95_ms": 0.020580859375,
+          "min_ms": 0.0165552734375,
+          "max_ms": 0.020580859375,
+          "allocated_bytes_per_op": -1
+        },
+        {
+          "plugin": "AdvancedCostumeController",
+          "scenario": "persistent_outfit_parts_generation",
+          "correctness": "one outfit choice and two independently controlled parts per outfit",
+          "size": 8,
+          "samples": 5,
+          "median_ms": 594.7768,
+          "p95_ms": 629.0451,
+          "min_ms": 579.1324000000001,
+          "max_ms": 629.0451,
+          "allocated_bytes_per_op": -1
+        },
+        {
+          "plugin": "AdvancedCostumeController",
+          "scenario": "animator_update",
+          "correctness": "real Animator changes outfit choice while preserving independent part controls",
+          "size": 8,
+          "samples": 9,
+          "median_ms": 0.028176953125,
+          "p95_ms": 0.0306365234375,
+          "min_ms": 0.0248005859375,
+          "max_ms": 0.0306365234375,
+          "allocated_bytes_per_op": -1
+        },
+        {
+          "plugin": "AdvancedCostumeController",
+          "scenario": "persistent_outfit_parts_generation",
+          "correctness": "one outfit choice and two independently controlled parts per outfit",
+          "size": 24,
+          "samples": 5,
+          "median_ms": 1786.7226,
+          "p95_ms": 1820.5805,
+          "min_ms": 1674.5336,
+          "max_ms": 1820.5805,
+          "allocated_bytes_per_op": -1
+        },
+        {
+          "plugin": "AdvancedCostumeController",
+          "scenario": "animator_update",
+          "correctness": "real Animator changes outfit choice while preserving independent part controls",
+          "size": 24,
+          "samples": 9,
+          "median_ms": 0.07331308593750001,
+          "p95_ms": 0.07647578125,
+          "min_ms": 0.0694046875,
+          "max_ms": 0.07647578125,
+          "allocated_bytes_per_op": -1
+        }
+      ]
+    },
+    {
       "scope": "ACC 0.6.0 material sharing",
       "date_local": "2026-11-30",
       "dedicated_performance_run": false,

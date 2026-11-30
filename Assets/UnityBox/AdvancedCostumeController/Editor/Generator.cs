@@ -149,6 +149,12 @@ namespace UnityBox.AdvancedCostumeController
         }
         Undo.RecordObject(palette, "Set ACC color optimization");
         palette.GenerateColorMasks = optimizeColors;
+        palette.ColorComparison = config.ColorComparison;
+        if (optimizeColors && palette.ColorComparison && !palette.ColorComparison.AcceptsOptimization)
+        {
+          optimizeColors = false;
+          Debug.Log("[ACC masks] Comparison thresholds retain author materials: " + palette.ColorComparison.name, palette);
+        }
         EditorUtility.SetDirty(palette);
         ACCEditorUndo.RecordPrefabInstanceModifications(new UnityEngine.Object[] { palette });
         AutoColorMasks.Restore(palette);

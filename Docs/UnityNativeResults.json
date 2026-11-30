@@ -3,6 +3,26 @@
   "schema": 3,
   "supplemental_native_evidence": [
     {
+      "scope": "ACC 0.6.1 measured color optimization thresholds",
+      "date_local": "2026-12-01",
+      "package_git_tree": "0a767583692a5015a62e5c419d8929be92ba1438",
+      "edit_mode": {
+        "core": 77,
+        "vrc_ma_ndmf_liltoon_including_core": 126,
+        "performance": 3
+      },
+      "player": {
+        "scenarios": 3,
+        "frames": 42,
+        "checks": 61,
+        "providers": [
+          "UnityBox.AdvancedCostumeController.Tests.CostumeRuntimeTests"
+        ],
+        "passed": true
+      },
+      "build_errors": 0
+    },
+    {
       "scope": "ACC 0.6.0 Windows native Animator and D3D11 generation",
       "date_local": "2026-11-30",
       "player": {

@@ -285,6 +285,14 @@ namespace UnityBox.AdvancedCostumeController
     public bool UseIndependentMixerPartParameters = false;
     public bool EnableParameterCompression = false;
     private bool? optimizeColorVariants;
+    private ACCColorComparison colorComparison;
+    private bool colorComparisonAssigned;
+    public ACCColorComparison ColorComparison
+    {
+      get => colorComparisonAssigned ? colorComparison :
+        (CostumesRoot ? CostumesRoot.GetComponent<ACCChoiceProfile>()?.ColorComparison : null);
+      set { colorComparison = value; colorComparisonAssigned = true; }
+    }
     public bool OptimizeColorVariants
     {
       get
@@ -303,6 +311,7 @@ namespace UnityBox.AdvancedCostumeController
     public void ApplyAutoDefaultsFromRoot()
     {
       optimizeColorVariants = null;
+      colorComparisonAssigned = false;
       string rootName = GetRootBasedDefaultName();
       if (string.IsNullOrWhiteSpace(rootName)) return;
 

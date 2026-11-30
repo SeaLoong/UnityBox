@@ -13,6 +13,31 @@ namespace UnityBox.AdvancedCostumeController.Tests
   public class AutoColorMaskTests
   {
     [Test]
+    public void MeasuredComparisonRequiresSavingsAndAllAppearanceLimits()
+    {
+      var report = ScriptableObject.CreateInstance<ACCColorComparison>();
+      try
+      {
+        report.AuthorBytes = 2 * 1048576;
+        report.OptimizedBytes = 1048576;
+        report.WorstMeanChannelError = report.MaximumMeanChannelError;
+        report.WorstOutlierPercent = report.MaximumOutlierPercent;
+        Assert.That(report.AcceptsOptimization, Is.False);
+        report.ComparedViews = 8;
+        Assert.That(report.AcceptsOptimization, Is.True);
+        report.OptimizedBytes++;
+        Assert.That(report.AcceptsOptimization, Is.False);
+        report.OptimizedBytes--;
+        report.WorstMeanChannelError += 0.01f;
+        Assert.That(report.AcceptsOptimization, Is.False);
+        report.WorstMeanChannelError = 0;
+        report.WorstOutlierPercent += 0.01f;
+        Assert.That(report.AcceptsOptimization, Is.False);
+      }
+      finally { Object.DestroyImmediate(report); }
+    }
+
+    [Test]
     public void SourceShaderAcceptsColorOnlyAndRejectsOtherState()
     {
       var shader = Shader.Find("Standard");

@@ -4,6 +4,10 @@
 原 `refactor` 七插件与 Animator Optimizer 在同一个 checkout 开发、测试和发布。
 执行记录见 [验证结果](VerificationResults.json)，测量数据见 [性能报告](Performance.md)。
 
+## ACC 0.6.1 配色对照
+
+分类的 ACCChoiceProfile 可引用独立的 ACCColorComparison 记录。生成器先读取已测的包体收益及最差视角误差，再决定是否进行原有的逐槽兼容性检查。可调节门槛并重新生成，导入更新无需迁移旧配置。[分类配置](AdvancedCostumeController.md#061-配色对照与回退)
+
 ## ACC 0.6.0：颜色预设与材质共享
 
 分类配置保存穿搭与颜色的映射，按当前选项重建驱动值。ACC 生成时恢复作者材质，再按当前开关分析兼容配色；手工曲线和无法还原的图案保留原行为。Windows 可在构建时另选 DXT5 图案块共享。[操作与适用范围](AdvancedCostumeController.md#060-配色优化与预设)

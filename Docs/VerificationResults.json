@@ -3,6 +3,32 @@
   "schema": 3,
   "supplemental_patch_runs": [
     {
+      "scope": "ACC 0.6.1 measured color optimization thresholds",
+      "date_local": "2026-12-01",
+      "package_git_tree": "0a767583692a5015a62e5c419d8929be92ba1438",
+      "scopes": {
+        "core": 77,
+        "vrc_ma_ndmf_liltoon_including_core": 126,
+        "performance": 3
+      },
+      "environment": "Windows D3D11, Unity 2022.3.22f1, VRChat SDK 3.10.6, Modular Avatar 1.19.0, NDMF 1.15.1, lilToon 2.4.1",
+      "vpm_payload_files": 188,
+      "sha256": {
+        "core.xml": "e92cf40ba04b80151932579e86f614cfb12271c7f55570f5bdb4fa4cdf3b4a8e",
+        "vrc.xml": "62a1d47119190b368a2bc2900058bb1d29ec3be0222e8501192455b9d8f39bc5",
+        "perf.xml": "48e28aaed9c27c9407fdc7872dc11868dc0a117abb3e15593236728140bbd24b",
+        "player/build.json": "052c65e78c209a597d7b29b379a9588a8ccc703ad024bde7facc38d0757840bc",
+        "player/runtime.json": "1160fb50a52c887eb4d69c07a46d0b378797d4bf9c368565b237f26b2c384adf",
+        "acc.zip": "ddbf574bde699c77f5fa9f5b2b4d98b96620d45745a37a019f22b4ac4180c230"
+      },
+      "windows_packaging_tests": {
+        "passed": 19,
+        "total": 23,
+        "known_platform_failures": "CRLF and executable bits; Ubuntu release workflow is authoritative"
+      },
+      "commands": "Docs/Testing.md#acc-061-配色阈值"
+    },
+    {
       "scope": "ACC 0.6.0 color masks, native shader material sharing, preset bindings, Windows region packing and default-on generation control",
       "date_local": "2026-11-30",
       "package_git_tree": "2d96e6257067d578f14477c285992bcd685a5a03",

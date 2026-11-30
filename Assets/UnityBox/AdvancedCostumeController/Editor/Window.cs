@@ -360,6 +360,18 @@ namespace UnityBox.AdvancedCostumeController
             "Share compatible materials or textures and generate dye masks where needed. Keep distinct patterns and authored animations. Turn off and generate again to restore the author's material swaps. Inactive in Custom Mixer mode.")),
           config.OptimizeColorVariants);
         if (EditorGUI.EndChangeCheck()) config.OptimizeColorVariants = optimizeColors;
+        if (optimizeColors)
+        {
+          EditorGUI.BeginChangeCheck();
+          var comparison = (ACCColorComparison)EditorGUILayout.ObjectField(
+            T("实测阈值判定", "Measured thresholds"), config.ColorComparison, typeof(ACCColorComparison), false);
+          if (EditorGUI.EndChangeCheck()) config.ColorComparison = comparison;
+          if (comparison)
+            EditorGUILayout.HelpBox(comparison.AcceptsOptimization
+              ? T("实测通过，将尝试合并兼容材质。", "Measurement passed. Compatible variants can be shared.")
+              : T("实测未通过或缺少样本，将使用作者材质。", "Measurement failed or has no samples. Author materials will be used."),
+              MessageType.Info);
+        }
       }
 
       config.AutoGenerateMenuIcons = EditorGUILayout.Toggle(
