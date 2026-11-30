@@ -4,6 +4,12 @@ ACC 扫描 Costumes Root 下的服装、变体与部件，一次生成动画、A
 FX、骨架与图标，完成 VRChat 换装配置。
 字段和完整操作见[包内手册](../Assets/UnityBox/AdvancedCostumeController/README.md)。
 
+## 0.6.0 配色优化与预设
+
+打开 ACC，在「配置」中选择服装根节点。「优化服装配色」在新分类默认开启。生成器检查各选项的材质与动画，兼容的材质共用贴图或颜色属性，不符合条件的选项沿用原切换。关掉开关再生成，即可恢复作者材质。分类根的 `ACCChoiceProfile` 可保存颜色名称、图标和对应的穿搭预设。生成遮罩需要兼容的 lilToon；只改颜色的兼容材质可沿用原 Shader。
+
+需要合并条纹和重复印花时，可另在头像上添加 **ACC Shared Albedo Regions**，指定 Renderer 与槽位。Windows D3D 构建会核对实际压缩块与占用，符合条件且有净节省时才生成图集。安装、支持范围和回退条件见[包内手册](../Assets/UnityBox/AdvancedCostumeController/README.md#从作者材质自动生成换色遮罩)。
+
 ## 0.5.3 组件引用与 Inspector
 
 ACC 三种 Runtime 标记的类名、程序集、字段与固定脚本 GUID 保持。0.4.13 旧 ZIP 没有

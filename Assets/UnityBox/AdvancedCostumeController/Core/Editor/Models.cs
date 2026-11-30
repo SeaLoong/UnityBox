@@ -284,6 +284,17 @@ namespace UnityBox.AdvancedCostumeController
     /// </summary>
     public bool UseIndependentMixerPartParameters = false;
     public bool EnableParameterCompression = false;
+    private bool? optimizeColorVariants;
+    public bool OptimizeColorVariants
+    {
+      get
+      {
+        if (optimizeColorVariants.HasValue) return optimizeColorVariants.Value;
+        var profile = CostumesRoot ? CostumesRoot.GetComponent<ACCChoiceProfile>() : null;
+        return !profile || profile.GenerateColorMasks;
+      }
+      set => optimizeColorVariants = value;
+    }
     public bool AutoGenerateMenuIcons = false;
     public string CustomMixerName = "";
     public string RootMenuName = "";
@@ -291,11 +302,17 @@ namespace UnityBox.AdvancedCostumeController
     /// <summary>当 CostumesRoot 变更时自动从根对象名称刷新 ParamPrefix 和 RootMenuName。</summary>
     public void ApplyAutoDefaultsFromRoot()
     {
+      optimizeColorVariants = null;
       string rootName = GetRootBasedDefaultName();
       if (string.IsNullOrWhiteSpace(rootName)) return;
 
       ParamPrefix = rootName;
       RootMenuName = rootName;
+      if (CostumesRoot.TryGetComponent<ACCChoiceProfile>(out var profile))
+      {
+        EnableParts = profile.EnableParts;
+        EnableParameterCompression = profile.EnableParameterCompression;
+      }
     }
 
     /// <summary>服装切换主 Int 参数始终使用有效的命名空间。</summary>

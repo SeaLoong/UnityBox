@@ -1,0 +1,14 @@
+Shader "Hidden/UnityBox/ACC/Region Native Pass"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "RegionProperties.lilblock"
+    }
+    HLSLINCLUDE
+        #define LIL_RENDER 0
+    ENDHLSL
+    lilSubShaderInsert "RegionNative.hlsl"
+    lilSubShaderBRP "Default"
+}

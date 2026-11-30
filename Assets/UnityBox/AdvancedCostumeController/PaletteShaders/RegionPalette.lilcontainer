@@ -1,0 +1,13 @@
+Shader "UnityBox/ACC/Region Palette Outline"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "PaletteProperties.lilblock"
+        lilProperties "RegionProperties.lilblock"
+    }
+    lilPassShaderName "Hidden/UnityBox/ACC/Region Palette Pass"
+    lilSubShaderTags {"RenderType" = "Opaque" "Queue" = "Geometry"}
+    lilSubShaderBRP "DefaultUsePassOutline"
+}

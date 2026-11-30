@@ -1,0 +1,26 @@
+[HideInInspector] _ACCSourceLighting ("Use animated source shadows", Float) = 0
+_ACCSourceTone ("Source main HSVG", Vector) = (0,1,1,1)
+[HDR] _ACCSourceShadow ("Source first shadow", Color) = (1,1,1,1)
+[HDR] _ACCSourceShadow3 ("Source third shadow", Color) = (1,1,1,1)
+[NoScaleOffset] _ACCMasks ("Standard and black region masks", 2D) = "black" {}
+[HideInInspector] _ACCDetailSlot ("Accent material slot", Float) = 0
+_ACCLayout ("Black region layout", Range(0,1)) = 0
+[HDR] _ACCShellColor ("ShellColor", Color) = (1,1,1,1)
+[HDR] _ACCDetailColor ("TrimColor", Color) = (1,1,1,1)
+[HDR] _ACCShellOutlineColor ("ShellOutlineColor", Color) = (1,1,1,1)
+[HDR] _ACCDetailOutlineColor ("TrimOutlineColor", Color) = (1,1,1,1)
+[HDR] _ACCShellShadow2ndColor ("ShellShadow2ndColor", Color) = (1,1,1,1)
+[HDR] _ACCDetailShadow2ndColor ("TrimShadow2ndColor", Color) = (1,1,1,1)
+[HDR] _ACCShellBacklightColor ("ShellBacklightColor", Color) = (1,1,1,1)
+[HDR] _ACCDetailBacklightColor ("TrimBacklightColor", Color) = (1,1,1,1)
+[HDR] _ACCShellRimColor ("ShellRimColor", Color) = (1,1,1,1)
+[HDR] _ACCDetailRimColor ("TrimRimColor", Color) = (1,1,1,1)
+[HDR] _ACCShellRimShadeColor ("ShellRimShadeColor", Color) = (1,1,1,1)
+[HDR] _ACCDetailRimShadeColor ("TrimRimShadeColor", Color) = (1,1,1,1)
+[HDR] _ACCSecond ("Second", Color) = (1,1,1,1)
+[HDR] _ACCThird ("Third", Color) = (1,1,1,1)
+
+[HideInInspector] _ACCBaked ("Texture-derived mask", Float) = 0
+_ACCChannels ("Mask channels", Vector) = (0,0,0,0)
+[HDR] _ACCNativeSecond ("Baked source overlay 2", Color) = (1,1,1,1)
+[HDR] _ACCNativeThird ("Baked source overlay 3", Color) = (1,1,1,1)

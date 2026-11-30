@@ -1,0 +1,12 @@
+Shader "UnityBox/ACC/Color Palette Outline"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "PaletteProperties.lilblock"
+    }
+    lilPassShaderName "Hidden/UnityBox/ACC/Color Palette Pass"
+    lilSubShaderTags {"RenderType" = "Opaque" "Queue" = "Geometry"}
+    lilSubShaderBRP "DefaultUsePassOutline"
+}

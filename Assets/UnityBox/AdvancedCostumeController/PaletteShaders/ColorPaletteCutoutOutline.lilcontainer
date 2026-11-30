@@ -1,0 +1,12 @@
+Shader "UnityBox/ACC/Color Palette Cutout Outline"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultCutout"
+        lilProperties "PaletteProperties.lilblock"
+    }
+    lilPassShaderName "Hidden/UnityBox/ACC/Color Palette Cutout Pass"
+    lilSubShaderTags {"RenderType" = "TransparentCutout" "Queue" = "AlphaTest"}
+    lilSubShaderBRP "DefaultUsePassOutline"
+}

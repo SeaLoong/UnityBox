@@ -1,5 +1,7 @@
 # Unity 云环境与测试流程
 
+ACC 0.6.0 的 Windows 验证使用真实 D3D11。运行包含整项目组件恢复的用例时，可将隔离目录临时映射为短盘符并通过短路径启动 Editor，以避免 Windows 的备份路径长度限制。[复跑环境与命令](Verification/ACCColorOptimization/README.md)
+
 工具链使用 Linux x86-64 **Unity 2022.3.22f1**、Python **3.12+** 和真实依赖包。
 当前 Editor 位于 `/workspace/unitybox-setup/unity/editor/opt/unity/Editor/Unity`，
 依赖缓存位于 `/workspace/unitybox-setup/unity/dependencies`。

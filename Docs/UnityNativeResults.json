@@ -3,6 +3,18 @@
   "schema": 3,
   "supplemental_native_evidence": [
     {
+      "scope": "ACC 0.6.0 Windows native Animator and D3D11 generation",
+      "date_local": "2026-11-30",
+      "player": {
+        "platform": "Windows x64",
+        "scenarios": 3,
+        "frames": 42,
+        "checks": 61
+      },
+      "results_sha256": "0064ab10d3845c82ca2485a5abf6954ccb96b989a988f1e5a5fa2c15ac883b65",
+      "functional_evidence": "Docs/Verification/ACCColorOptimization/README.md"
+    },
+    {
       "scope": "ACC 0.5.5 live material rule preview",
       "date_local": "2026-11-20",
       "platform": "Windows 11",

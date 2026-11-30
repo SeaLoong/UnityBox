@@ -1,0 +1,5 @@
+[NoScaleOffset] _ACCRegionGuide ("Hardware mip filter", 2D) = "black" {}
+[NoScaleOffset] _ACCRegionPatterns ("Unique RGBA pattern blocks", 2D) = "white" {}
+[NoScaleOffset] _ACCRegionMap ("Albedo region address mask", 2D) = "black" {}
+_ACCRegionInfo ("Albedo size, last mip and atlas columns", Vector) = (1,0,1,0)
+_ACCRegionTail ("2x2 and 1x1 mip addresses", Vector) = (0,0,0,0)

@@ -3,6 +3,33 @@
   "schema": 3,
   "supplemental_patch_runs": [
     {
+      "scope": "ACC 0.6.0 color masks, native shader material sharing, preset bindings, Windows region packing and default-on generation control",
+      "date_local": "2026-11-30",
+      "package_git_tree": "2d96e6257067d578f14477c285992bcd685a5a03",
+      "scopes": {
+        "core": 77,
+        "vrc_ma_ndmf_liltoon_including_core": 125,
+        "assets_shader_location": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "player": {
+        "platform": "Windows x64",
+        "scenarios": 3,
+        "frames": 42,
+        "checks": 61
+      },
+      "sha256": {
+        "core-final.xml": "031f94f53e60a8dd5e46969191c83737a88bea6e6be3869222d9e900fb5e1e92",
+        "full.xml": "0968a1a3d2cce24feb8c861be3f7ba71c1f7b4411573cbe2eed46b57fb67a741",
+        "asset-layout.xml": "295e825dfa43a898ca6f6644a92e9af45168091ccd5a5872e8f3a4caeb499f0f",
+        "player/build.json": "f45f296823800d2ba90c97a7401ce4e3199cbf4d5cb039fa900fc3b83a825a0a",
+        "player/runtime.json": "0064ab10d3845c82ca2485a5abf6954ccb96b989a988f1e5a5fa2c15ac883b65",
+        "advanced-costume-controller-0.6.0.zip": "960514d1e1180357c3fb563a54b4a99261cb32fbc583f60fa36cbc869321e584"
+      },
+      "evidence": "Docs/Verification/ACCColorOptimization/README.md"
+    },
+    {
       "scope": "ASS pose exit across NDMF state graph containers",
       "date_local": "2026-11-25",
       "editor": "Unity 2022.3.22f1 (Windows), VRChat SDK 3.10.6, NDMF 1.15.1, VRCFury 1.1506.0",

@@ -1,0 +1,14 @@
+Shader "Hidden/UnityBox/ACC/Color Palette Transparent Pass"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultTransparent"
+        lilProperties "PaletteProperties.lilblock"
+    }
+    HLSLINCLUDE
+        #define LIL_RENDER 2
+    ENDHLSL
+    lilSubShaderInsert "Palette.hlsl"
+    lilSubShaderBRP "DefaultTwoSide"
+}

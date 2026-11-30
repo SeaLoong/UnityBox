@@ -1,0 +1,15 @@
+Shader "Hidden/UnityBox/ACC/Region Palette Pass"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "PaletteProperties.lilblock"
+        lilProperties "RegionProperties.lilblock"
+    }
+    HLSLINCLUDE
+        #define LIL_RENDER 0
+    ENDHLSL
+    lilSubShaderInsert "RegionPalette.hlsl"
+    lilSubShaderBRP "Default"
+}

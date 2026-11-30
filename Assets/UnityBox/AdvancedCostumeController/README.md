@@ -6,7 +6,7 @@ ACC 从指定的**服装根节点（Costumes Root）**扫描服装，为 VRChat 
 
 ## 组件引用与源配置
 
-ACC 的三个 Runtime 标记为 `ACCOutfitMarker`、`ACCPartGroupMarker` 和
+旧组件升级工具处理的三个 Runtime 标记为 `ACCOutfitMarker`、`ACCPartGroupMarker` 和
 `ACCVariantMaterialOverride`，本轮保留类名、程序集、字段和 0.5.0 起的固定脚本身份。
 0.4.13 旧 ZIP 没有脚本 `.meta`，各项目生成的随机 GUID 可使用本包自带的升级命令重连。
 点击 `Tools/UnityBox/Advanced Costume Controller/Upgrade Component References`，确认一次后
@@ -239,7 +239,39 @@ Inspector 中的**刷新本体材质**只读取 `OutfitBase` 的 Renderer 材质
 
 生成时材质曲线会合并到服装/变体切换动画中，不会额外生成材质 Layer。
 
+## 可重复生成的颜色与穿搭预设
+
+在分类根（例如服装或头发）添加 `ACCChoiceProfile`。每行的 Target 指向扫描所得的本体或变体 GO。MenuName、MenuGroup、MenuIcon 记录这个选项的名称、组与图标，更换显示名时可以保留模型层级路径。分类根的部件与压缩设置用作面板初始值。
+
+MaterialAnimation 使用相对分类根的 AnimationClip。ACC 读取其中的 Renderer 材质槽和 `material.*` 属性曲线，与本次生成的显隐曲线合并。每个出现在模板里的渲染器应在模板中写全所需的材质槽切换及属性。普通材质变体继续从本体和 Renderer/slot 替换表生成。该入口复用已经做好的遮罩贴图、材质和配色片段。
+
+一键穿搭使用 MA Merge Animator 时，把它所在的 GO 填入 PresetAnimator，PresetLayer 填图层名，再在各选项的 PresetStates 中选择该颜色应当对应的状态名称。当前支持该层直属状态中的单个 Set 驱动。生成器从当前选项索引表取值，必要时派生一份控制器并接回该实例，保留其他分类及配件的驱动。取消勾选仍被穿搭使用的选项会报告预设名和选项名，便于重选或更新源配置。
+
+### 从作者材质自动生成换色遮罩
+
+在 ACC 面板开启 **优化服装配色 / Optimize Color Variants**，再点击生成。新分类默认启用，已有分类会读回上次保存的开关。生成时将选择保存到分类根的 `ACCChoiceProfile.GenerateColorMasks`。保留作者的 `ACCVariantMaterialOverride` 替换表和本体材质，按原方式生成。匹配到的颜色选项可以留空 MaterialAnimation。ACC 按每个 Renderer 槽收集此次选中的材质，核对 Shader、贴图、UV、渲染设置和变化属性。结果随本次 Build 保存。重新生成时先恢复该分类上次转换的源槽；关闭这个选项后再生成即可恢复常规材质切换。
+
+- 相同主图的 lilToon 双染色层可以从材质读取两层遮罩和颜色；标准、黑色等最多两种遮罩布局合成一张线性 RGBA 贴图。只变颜色及支持的光照色时，直接生成材质颜色曲线即可。
+- 对不同主图，逐像素拟合「基础 RGB × 从白色到目标染色的插值」，反推每个像素的权重。逐像素核对透明度，在采样色彩空间内验证量化后的重建结果（单通道最大误差 0.015，RGB 均方根误差 0.003）。能复用的权重共用通道，各色最多合用一张四通道遮罩。相同的原有叠加图可以继续由 lilToon 绘制。
+- 同一栏混用不同主图和材质染色时，ACC 会把主图、叠加贴图、UV、渲染状态等均相同的选项再分组。每组生成一份材质，沿用 lilToon 的二层、三层、阴影和描边，服装切片驱动颜色与主图 HSVG。色相在主图采样后计算，即使项目关闭 lilToon 的全局主图调色开关也会生效。使用渐变或带局部调色遮罩的 HSVG 会保留作者材质；其余独立印花仍可与已合并颜色在同一菜单切换。
+- 对不同主图的拟合会检查全部像素的 RGB，包括 alpha 为零的位置。当前不透明 Outline 可以在这些位置显示 RGB。验收用同一套 SDK、纹理压缩和预设打两份本地包，按包内纹理对象去重统计。颜色在优化后按采样计算，经过贴图烘焙、压缩和过滤的印花边缘可能有少量差别，需用同灯光的包内画面核对。
+- 内置渲染管线的 lilToon 完整版可生成遮罩。适配不透明、Cutout、Transparent、OnePassTransparent、TwoPassTransparent 五种模式，每种均有普通和 Outline 版。按原模式使用对应的渲染队列、前向、附加光源、描边及投影通道。裁切和透明主图需有相同的 alpha 覆盖。
+- 其他 Shader 可以沿用原 Shader 共用材质。单材质槽中，仅颜色属性变化，所有贴图及 UV、其他属性、关键词、渲染队列、标签和通道状态相同时，ACC 只写有变化的 RGBA 曲线。需要 Thry 锁定的材质使用派生副本标记可动画属性。原本已锁定或改名的动画属性沿用作者切换。此方法可减少材质数量，原本共用的主图仍只有一份。
+- 不同 UV、法线、渲染模式、不匹配的图案或超过遮罩通道容量的选项保留原切换。混搭模式、作者已有材质属性曲线优先。Console 的 `[ACC masks]` 日志标明生成结果与主要回退原因。
+- 生成后用 Windows SDK 本地包核对运行时材质和纹理数量，按实际预设检查正面、背面、印花边缘及透明细节。项目内源素材和上一次 Build 均可保留作对照。
+
+### 把多套主图拆成共用底图与图案块
+
+对于共用 UV 且条纹、印花或 alpha 有局部差异的材质，可在头像变体添加 **UnityBox → ACC Shared Albedo Regions**。将使用这组主图的 Renderer 加入 Targets，填写 Material Slot（从 0 开始）。MewHouse 普通版选 Bra 和 Underwear 的槽 0。两个 Renderer 仍各自接受 ACC 的常规换色动画。移除组件后重新构建即可使用原材质。
+
+NDMF 在 LAC 压缩后、AAO 前读取实际使用的默认材质和动画引用。它把第一张主图作为底图，逐个比较所有 mip 的 4×4 DXT5 压缩块。各色用一张带 mip 的地址遮罩选择底图或图案图集。字节相同的图案块只存一份。RGB 和 alpha 使用已压缩的原始数据。着色器在块边界跨块过滤，并用一个 16×16 的小纹理读取 GPU 的 mip 过滤权重。材质的阴影、描边、色相及 ACC 属性动画沿用各自设置。
+
+此实现供 Windows x64 的 Direct3D 构建使用。输入须为同尺寸的正方形 2 的幂、可读 sRGB DXT5，使用完整 mip 链、Repeat、Bilinear、零 mip 偏移和不高于 1 的材质各向异性。图案块路径支持 `Hidden/lilToonOutline` 与 `UnityBox/ACC/Color Palette Outline`；其他 Shader 的图案沿用原贴图。启用了额外主色图层、视差、独立贴图动画的组沿用作者主图。构建器会比较整个图集、遮罩和 mip 过滤纹理的开销，只写入有净节省的组。
+
+这种做法增加每像素查遮罩与取图案的成本。验证时从本地包还原各色的全部 mip 并比对压缩字节，再用相同滤波、光照和机位近拍条纹，远拍 mip 过渡，分别操作内衣和内裤。记录纹理占用、包体和采样耗时，供不同头像选择。
+
 ## 扫描与菜单规则
+
 
 - ACC 会跳过已被识别为嵌套服装的层级，避免重复控制。
 - 同级 `ACCOutfitMarker`/`MA Outfit Root` 对象保留为独立服装；无明确独立归属的同级网格对象可被识别为服装变体；`ACCVariantMaterialOverride` 可显式声明材质变体归属。

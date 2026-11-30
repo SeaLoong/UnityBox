@@ -253,6 +253,56 @@ namespace UnityBox.AdvancedCostumeController.Tests
       public long allocated_bytes_per_op;
     }
 
+    [Test]
+    public void ColorOptimizationDefaultsOnAndRestoresAuthorSwapsAfterRegeneration()
+    {
+      var shader = Shader.Find("Unlit/Color");
+      var outfit = outfits[0];
+      var renderer = outfit.Parts[0].AddComponent<MeshRenderer>();
+      AssetDatabase.CreateFolder("Assets", Path.GetFileName(folder));
+      var red = new Material(shader) { color = Color.red };
+      var green = new Material(shader) { color = Color.green };
+      AssetDatabase.CreateAsset(red, folder + "/Red.mat");
+      AssetDatabase.CreateAsset(green, folder + "/Green.mat");
+      renderer.sharedMaterial = red;
+      var variant = Child(root, "Green").AddComponent<ACCVariantMaterialOverride>();
+      variant.OutfitBase = outfit.BaseObject;
+      variant.Replacements.Add(new ACCVariantMaterialOverride.MaterialReplacement { Source = red, Replacement = green });
+      outfit.Variants.Add(variant.gameObject);
+      var indices = new Dictionary<GameObject, int> { [outfit.BaseObject] = 0, [variant.gameObject] = 1 };
+
+      void Check(bool optimized)
+      {
+        new Generator(config).Execute(new List<OutfitData> { outfit }, indices, outfit, false);
+        var controller = root.GetComponentInChildren<ModularAvatarMergeAnimator>().animator;
+        var tree = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller))
+          .OfType<BlendTree>().Single(t => t.name == "Outfit Switching");
+        var clip = (AnimationClip)tree.children.Single(c => c.threshold == 1).motion;
+        var materialKeys = AnimationUtility.GetObjectReferenceCurveBindings(clip)
+          .Where(b => b.propertyName == "m_Materials.Array.data[0]").ToArray();
+        Assert.That(AnimationUtility.GetCurveBindings(clip).Any(b => b.propertyName == "material._Color.g"), Is.EqualTo(optimized));
+        if (optimized) Assert.That(materialKeys, Is.Empty);
+        else Assert.That(AnimationUtility.GetObjectReferenceCurve(clip, materialKeys.Single())[0].value, Is.EqualTo(green));
+        Assert.That(root.GetComponent<ACCChoiceProfile>().GenerateColorMasks, Is.EqualTo(optimized));
+        Assert.That(renderer.sharedMaterial, Is.EqualTo(red));
+      }
+
+      Assert.That(config.OptimizeColorVariants, Is.True);
+      Check(true);
+      config.OptimizeColorVariants = false;
+      Check(false);
+      config.ApplyAutoDefaultsFromRoot();
+      Assert.That(config.OptimizeColorVariants, Is.False);
+      config.CostumesRoot = outfits[1].BaseObject;
+      config.ApplyAutoDefaultsFromRoot();
+      Assert.That(config.OptimizeColorVariants, Is.True);
+      config.CostumesRoot = root;
+      config.ApplyAutoDefaultsFromRoot();
+      Assert.That(config.OptimizeColorVariants, Is.False);
+      config.OptimizeColorVariants = true;
+      Check(true);
+    }
+
     private void Generate()
     {
       var indices = outfits.Select((outfit, index) => (outfit.BaseObject, index)).ToDictionary(item => item.BaseObject, item => item.index);

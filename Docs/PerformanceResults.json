@@ -3,6 +3,14 @@
   "editor": "2022.3.22f1",
   "editor_only_feature_notes": [
     {
+      "scope": "ACC 0.6.0 material sharing",
+      "date_local": "2026-11-30",
+      "dedicated_performance_run": false,
+      "player_run": true,
+      "functional_evidence": "Docs/Verification/ACCColorOptimization/README.md",
+      "elapsed_time_comparison": null
+    },
+    {
       "scope": "ASS controller copy-on-write for gesture and feedback builds with defense disabled",
       "date_local": "2026-11-25",
       "dedicated_performance_or_player_run": false,

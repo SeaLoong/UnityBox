@@ -337,6 +337,7 @@ namespace UnityBox.AdvancedCostumeController
           var marker = choices[0].GetComponent<ACCVariantMaterialOverride>();
           if (marker != null && marker.OutfitBase != null)
             WriteRendererMaterials(clip, marker.OutfitBase, marker);
+          ChoiceMaterialAnimation.Apply(costumesRoot, choices[0], clip);
         }
       }
       AssetDatabase.CreateAsset(clip, animPath);
@@ -771,6 +772,7 @@ namespace UnityBox.AdvancedCostumeController
         : null;
       if (activeMarker != null && activeMarker.OutfitBase != null)
         WriteRendererMaterials(clip, activeMarker.OutfitBase, activeMarker);
+      ChoiceMaterialAnimation.Apply(costumesRoot, activeObject, clip);
     }
 
     private void WriteRendererMaterials(
@@ -1006,6 +1008,7 @@ namespace UnityBox.AdvancedCostumeController
       // recolors every material slot in the outfit.
       WriteMaterialVariantCurvesForParts(clip, outfit, activeVariant,
         activeParts ?? allParts);
+      ChoiceMaterialAnimation.Apply(costumesRoot, activeVariant, clip, activeParts ?? allParts);
 
       AssetDatabase.CreateAsset(clip, animPath);
       return clip;

@@ -161,6 +161,52 @@ namespace UnityBox.AdvancedCostumeController.Tests
       Assert.That(outfitA.activeSelf, Is.False);
     }
 
+    [Test]
+    public void RegeneratingAnInactiveCategoryUsesItsExistingAncestorInstaller()
+    {
+      root.AddComponent<ModularAvatarMenuInstaller>();
+      var menu = Child(Child(root, "Clothing"), "ACC_Menu");
+      root.SetActive(false);
+      Assert.That(Utils.EnsureMenuInstaller(menu), Is.Null);
+      Assert.That(menu.GetComponent<ModularAvatarMenuInstaller>(), Is.Null);
+    }
+
+    [Test]
+    public void AuthoredColorFollowsTheChoiceObjectWhenTheIndicesChange()
+    {
+      var container = Child(root, "Sailor");
+      var outfit = ExplicitOutfit(container, "Base");
+      var variant = MaterialVariant(container, "Variant", outfit);
+      var renderer = outfit.transform.Find("Part").gameObject.AddComponent<MeshRenderer>();
+      var binding = EditorCurveBinding.FloatCurve(AnimationUtility.CalculateTransformPath(renderer.transform, root.transform),
+        typeof(MeshRenderer), "material._Tint.r");
+      var template = new AnimationClip();
+      try
+      {
+        AnimationUtility.SetEditorCurve(template, binding, AnimationCurve.Constant(0, 1, 0.375f));
+        var profile = root.AddComponent<ACCChoiceProfile>();
+        profile.Choices.Add(new ACCChoiceProfile.Choice
+        {
+          Target = variant, MenuName = "Coral", MenuGroup = "Black coat", MaterialAnimation = template
+        });
+        var outfits = Scanner.FindOutfits(root);
+        var indices = new Dictionary<GameObject, int> { { variant, 0 }, { outfit, 1 } };
+        var config = Config();
+        var menu = Child(root, "ACC_Menu");
+        Invoke(typeof(Generator), new Generator(config), "BuildMenus", menu, outfits, indices,
+          menu.AddComponent<ModularAvatarParameters>(), outfits.Single(), null);
+        var item = menu.transform.Find("Sailor/Black coat/Coral").GetComponent<ModularAvatarMenuItem>();
+        Assert.That(item.label, Is.EqualTo("Coral"));
+        Assert.That(item.PortableControl.Value, Is.EqualTo(0));
+        var clip = (AnimationClip)Invoke(typeof(AnimationBuilder), new AnimationBuilder(config),
+          "CreateOutfitSwitchClip", outfits, indices.Keys.ToList(), variant, indices[variant]);
+        Assert.That(AnimationUtility.GetEditorCurve(clip, binding).Evaluate(0), Is.EqualTo(0.375f));
+        AssertActiveCurve(clip, "Sailor/Base", 1f);
+        AssertActiveCurve(clip, "Sailor/Variant", 0f);
+      }
+      finally { UnityEngine.Object.DestroyImmediate(template); }
+    }
+
     private ACCConfig Config()
     {
       return new ACCConfig

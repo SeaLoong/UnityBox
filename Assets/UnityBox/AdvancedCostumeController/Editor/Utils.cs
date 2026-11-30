@@ -886,7 +886,7 @@ public static class Utils
     if (installer != null) return installer;
 
     // 父路径上已有 Installer，无需再挂载
-    if (host.GetComponentInParent<ModularAvatarMenuInstaller>() != null) return null;
+    if (host.GetComponentInParent<ModularAvatarMenuInstaller>(true) != null) return null;
 
     return ACCEditorUndo.AddComponent<ModularAvatarMenuInstaller>(host,
       "Create ACC menu installer");

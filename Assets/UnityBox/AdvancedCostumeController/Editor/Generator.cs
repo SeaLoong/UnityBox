@@ -139,8 +139,25 @@ namespace UnityBox.AdvancedCostumeController
         EditorUtility.DisplayProgressBar(T("生成中", "Generating"), T("创建动画控制器…", "Creating animator controller…"), 0.7f);
         // Each generation keeps its complete asset set for scene Undo and existing references.
         EnsureGeneratedFolder(buildFolder);
+        bool optimizeColors = config.OptimizeColorVariants;
+        var palette = costumesRoot.GetComponent<ACCChoiceProfile>();
+        if (!palette)
+        {
+          palette = ACCEditorUndo.AddComponent<ACCChoiceProfile>(costumesRoot, "Store ACC color settings");
+          palette.EnableParts = config.EnableParts;
+          palette.EnableParameterCompression = config.EnableParameterCompression;
+        }
+        Undo.RecordObject(palette, "Set ACC color optimization");
+        palette.GenerateColorMasks = optimizeColors;
+        EditorUtility.SetDirty(palette);
+        ACCEditorUndo.RecordPrefabInstanceModifications(new UnityEngine.Object[] { palette });
+        AutoColorMasks.Restore(palette);
         var controller = new AnimationBuilder(config, buildFolder).CreateController(
           selectedOutfits, outfitIndexMap, defaultOutfit, controllerPath);
+
+        if (optimizeColors && !config.EnableCustomMixer)
+          AutoColorMasks.Generate(palette, controller, buildFolder, config.EnableCustomMixer);
+        ChoicePresetGenerator.Bind(config, outfitIndexMap, buildFolder);
 
         if (config.AutoGenerateMenuIcons)
         {
@@ -162,7 +179,7 @@ namespace UnityBox.AdvancedCostumeController
         mergeAnimator.animator = controller;
         ACCEditorUndo.RecordPrefabInstanceModifications(new UnityEngine.Object[] { mergeAnimator });
 
-        var avatarDescriptor = costumesRoot.GetComponentInParent<VRCAvatarDescriptor>();
+        var avatarDescriptor = costumesRoot.GetComponentInParent<VRCAvatarDescriptor>(true);
         var parameterRoot = avatarDescriptor != null ? avatarDescriptor.gameObject : costumesRoot.transform.root.gameObject;
         var conflicts = new HashSet<string>(StringComparer.Ordinal);
         var providedParameters = nadena.dev.ndmf.ParameterInfo.ForUI.GetParametersForObject(parameterRoot,
@@ -273,15 +290,7 @@ namespace UnityBox.AdvancedCostumeController
           // 本体和变体开关
           foreach (var obj in choices)
           {
-            var itemNode = Utils.FindOrCreateChild(outfitSubmenu,
-              obj.name);
-            var menuItem = Utils.CreateMenuItem(itemNode);
-            ConfigurePersistentChoiceMenuItem(menuItem, config.MainParameterName,
-              mainLayout, outfitIndexMap[obj]);
-            Utils.ApplyMenuPresentation(menuPresentation, itemNode, menuItem, "");
-            MenuIconGenerator.AddRequest(config, menuIconRequests, itemNode,
-              GetMenuIconTargets(obj), "Choice_" + Utils.GetHierarchyPath(costumesRoot, obj),
-              obj.GetComponent<ACCVariantMaterialOverride>(), true);
+            BuildChoice(outfitSubmenu, obj, obj.name, outfitIndexMap[obj], mainLayout, menuPresentation);
           }
 
           // 先写入本体和变体；若它们恰好也叫“Parts/部件”，部件菜单会安全追加后缀。
@@ -316,15 +325,32 @@ namespace UnityBox.AdvancedCostumeController
       foreach (var choice in choices)
       {
         string itemName = showChoiceNames ? choice.name : outfitName;
-        var itemNode = Utils.FindOrCreateUniqueChild(parentMenu, itemName);
-        var menuItem = Utils.CreateMenuItem(itemNode);
-        ConfigurePersistentChoiceMenuItem(menuItem, config.MainParameterName,
-          mainLayout, outfitIndexMap[choice]);
-        Utils.ApplyMenuPresentation(menuPresentation, itemNode, menuItem, "");
-        MenuIconGenerator.AddRequest(config, menuIconRequests, itemNode,
-          GetMenuIconTargets(choice), "Choice_" + Utils.GetHierarchyPath(costumesRoot, choice),
-          choice.GetComponent<ACCVariantMaterialOverride>(), useSharedOutfitFraming: true);
+        BuildChoice(parentMenu, choice, itemName, outfitIndexMap[choice], mainLayout, menuPresentation);
       }
+    }
+
+    private void BuildChoice(GameObject parent, GameObject obj, string fallbackName, int value,
+      ChoiceParameterLayout layout, Utils.MenuPresentationSnapshot presentation)
+    {
+      var profile = config.CostumesRoot.GetComponent<ACCChoiceProfile>();
+      var choice = profile ? profile.FindChoice(obj) : null;
+
+      if (!string.IsNullOrWhiteSpace(choice?.MenuGroup))
+        parent = Utils.EnsureSubmenuPathSegments(parent, new[] { choice.MenuGroup }, presentation);
+      string name = string.IsNullOrWhiteSpace(choice?.MenuName) ? fallbackName : choice.MenuName;
+      var node = Utils.FindOrCreateUniqueChild(parent, name);
+      var item = Utils.CreateMenuItem(node);
+      ConfigurePersistentChoiceMenuItem(item, config.MainParameterName, layout, value);
+      Utils.ApplyMenuPresentation(presentation, node, item, "");
+      if (choice != null)
+      {
+        if (!string.IsNullOrWhiteSpace(choice.MenuName)) item.label = choice.MenuName;
+        item.PortableControl.Icon = choice.MenuIcon;
+        ACCEditorUndo.RecordPrefabInstanceModifications(new UnityEngine.Object[] { item });
+      }
+      if (choice?.MenuIcon != null) return;
+      MenuIconGenerator.AddRequest(config, menuIconRequests, node, GetMenuIconTargets(obj),
+        "Choice_" + Utils.GetHierarchyPath(config.CostumesRoot, obj), obj.GetComponent<ACCVariantMaterialOverride>(), true);
     }
 
     public static ChoiceParameterLayout GetMainChoiceLayout(

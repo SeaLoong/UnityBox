@@ -1,0 +1,12 @@
+Shader "UnityBox/ACC/Region Native Outline"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "RegionProperties.lilblock"
+    }
+    lilPassShaderName "Hidden/UnityBox/ACC/Region Native Pass"
+    lilSubShaderTags {"RenderType" = "Opaque" "Queue" = "Geometry"}
+    lilSubShaderBRP "DefaultUsePassOutline"
+}

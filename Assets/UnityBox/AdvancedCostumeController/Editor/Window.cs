@@ -351,6 +351,17 @@ namespace UnityBox.AdvancedCostumeController
           "Compress multi-value choices from local Ints into synced Bool bits.")),
         config.EnableParameterCompression);
 
+      using (new EditorGUI.DisabledScope(config.EnableCustomMixer))
+      {
+        EditorGUI.BeginChangeCheck();
+        bool optimizeColors = EditorGUILayout.Toggle(new GUIContent(
+          T("优化服装配色", "Optimize Color Variants"), T(
+            "生成时让兼容配色共用材质或贴图，必要时生成染色遮罩。保留独立图案和手工动画。关闭后重新生成，可恢复作者的材质切换。混搭模式下停用。",
+            "Share compatible materials or textures and generate dye masks where needed. Keep distinct patterns and authored animations. Turn off and generate again to restore the author's material swaps. Inactive in Custom Mixer mode.")),
+          config.OptimizeColorVariants);
+        if (EditorGUI.EndChangeCheck()) config.OptimizeColorVariants = optimizeColors;
+      }
+
       config.AutoGenerateMenuIcons = EditorGUILayout.Toggle(
         new GUIContent(T("自动生成菜单图标", "Auto Generate Menu Icons"), T(
           "生成服装、变体、部件和混搭项的 256×256 透明 PNG。",

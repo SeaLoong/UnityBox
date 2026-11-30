@@ -2,6 +2,10 @@
 
 本指南使用 `master` 的同一个 checkout，执行八个插件的核心、平台、图形、Player 与性能测试。
 
+## ACC 0.6.0 配色生成
+
+Windows D3D11 的 core 范围通过 77/77 项；SDK、MA、NDMF 与 lilToon 完整组合通过 125/125 项，包含 core。另将区域 Shader 放在 `Assets` 源码目录，两个前向通道的编译检查均通过。按默认开启 → 关闭并重新生成 → 切换分类 → 再开启检查作者材质、曲线与设置的恢复。[命令与证据](Verification/ACCColorOptimization/README.md)
+
 ## 环境和结果索引
 
 配置另一台云机器时，直接使用[可复制的安装与测试提示词](UnityCloudSetupPrompt.md)。

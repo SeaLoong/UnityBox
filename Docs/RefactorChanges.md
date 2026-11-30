@@ -4,6 +4,10 @@
 原 `refactor` 七插件与 Animator Optimizer 在同一个 checkout 开发、测试和发布。
 执行记录见 [验证结果](VerificationResults.json)，测量数据见 [性能报告](Performance.md)。
 
+## ACC 0.6.0：颜色预设与材质共享
+
+分类配置保存穿搭与颜色的映射，按当前选项重建驱动值。ACC 生成时恢复作者材质，再按当前开关分析兼容配色；手工曲线和无法还原的图案保留原行为。Windows 可在构建时另选 DXT5 图案块共享。[操作与适用范围](AdvancedCostumeController.md#060-配色优化与预设)
+
 ## ACC 0.5.5：规则编辑实时预览
 
 变体 Inspector 在规则提交前还原预览本体，登记真实 Undo 和 Prefab override 后立即重采样原 activeVariant，连续替换、清空、增删规则不再退出预览。Undo/Redo 保留有效会话，空规则仍能继续试材质；编辑其它变体和多选不自动切换当前预览。槽位下拉和 Source 自动填入读取原始材质快照的独立拷贝。保存、更换本体、分析/生成等边界仍会安全停止，无启动/导入配置迁移，不增加逐帧层级扫描。见[实时预览验证](Verification/ACCLiveVariantPreview/README.md)。
