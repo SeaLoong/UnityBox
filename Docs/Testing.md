@@ -2,6 +2,10 @@
 
 本指南使用 `master` 的同一个 checkout，执行八个插件的核心、平台、图形、Player 与性能测试。
 
+## ACC 0.6.2 主面板阈值编辑
+
+完整集成工程复用 0.6.1 的 EditMode 命令。`PanelThresholdEditsPersistSupportUndoAndUpdateDecision` 检查面板写入、判定翻转、撤销、重做、卸载重读以及输入范围。[测试记录](VerificationResults.json)
+
 ## ACC 0.6.1 配色阈值
 
 沿用 0.6.0 的隔离 core 与完整 SDK 工程，在 D3D11 运行全部非性能 EditMode 用例。完整工程的 `MeasuredComparisonRequiresSavingsAndAllAppearanceLimits` 分别检查无样本、恰好达标、节省不足、平均误差和局部误差过大。[结果与源指纹](VerificationResults.json)

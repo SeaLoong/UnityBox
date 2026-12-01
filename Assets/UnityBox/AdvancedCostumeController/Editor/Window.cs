@@ -82,10 +82,13 @@ namespace UnityBox.AdvancedCostumeController
 
     private void OnEnable()
     {
+      Undo.undoRedoPerformed += Repaint;
       UpdateWindowTitle();
       config.ApplyAutoDefaultsFromRoot();
       if (config.CostumesRoot != null) RefreshPreview(confirmDiscard: true);
     }
+
+    private void OnDisable() => Undo.undoRedoPerformed -= Repaint;
 
     #region 预览刷新
 
@@ -367,10 +370,13 @@ namespace UnityBox.AdvancedCostumeController
             T("实测阈值判定", "Measured thresholds"), config.ColorComparison, typeof(ACCColorComparison), false);
           if (EditorGUI.EndChangeCheck()) config.ColorComparison = comparison;
           if (comparison)
+          {
+            DrawComparisonThresholds(comparison);
             EditorGUILayout.HelpBox(comparison.AcceptsOptimization
               ? T("实测通过，将尝试合并兼容材质。", "Measurement passed. Compatible variants can be shared.")
               : T("实测未通过或缺少样本，将使用作者材质。", "Measurement failed or has no samples. Author materials will be used."),
               MessageType.Info);
+          }
         }
       }
 
@@ -382,6 +388,29 @@ namespace UnityBox.AdvancedCostumeController
 
       EditorGUILayout.Space(5);
       DrawFolderPicker();
+    }
+
+    private void DrawComparisonThresholds(ACCColorComparison comparison)
+    {
+      using (new EditorGUI.IndentLevelScope())
+      {
+        EditorGUI.BeginChangeCheck();
+        float saving = EditorGUILayout.DelayedFloatField(T("最少节省 (MiB)", "Minimum saving (MiB)"), comparison.MinimumSavingMiB);
+        float mean = EditorGUILayout.DelayedFloatField(T("最大平均 RGB 误差 (0–255)", "Maximum mean RGB error (0–255)"), comparison.MaximumMeanChannelError);
+        float outliers = EditorGUILayout.DelayedFloatField(T("最大超差像素 (%)", "Maximum outlier pixels (%)"), comparison.MaximumOutlierPercent);
+        if (EditorGUI.EndChangeCheck()) SetComparisonThresholds(comparison, saving, mean, outliers);
+      }
+    }
+
+    internal static void SetComparisonThresholds(ACCColorComparison comparison, float saving, float mean, float outliers)
+    {
+      if (!float.IsFinite(saving) || !float.IsFinite(mean) || !float.IsFinite(outliers)) return;
+      Undo.RecordObject(comparison, "Edit ACC color comparison thresholds");
+      comparison.MinimumSavingMiB = Mathf.Max(0f, saving);
+      comparison.MaximumMeanChannelError = Mathf.Clamp(mean, 0f, 255f);
+      comparison.MaximumOutlierPercent = Mathf.Clamp(outliers, 0f, 100f);
+      EditorUtility.SetDirty(comparison);
+      AssetDatabase.SaveAssetIfDirty(comparison);
     }
 
     private void DrawFolderPicker()

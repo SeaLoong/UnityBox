@@ -38,6 +38,41 @@ namespace UnityBox.AdvancedCostumeController.Tests
     }
 
     [Test]
+    public void PanelThresholdEditsPersistSupportUndoAndUpdateDecision()
+    {
+      var path = "Assets/__ACCComparison_" + Guid.NewGuid().ToString("N") + ".asset";
+      var comparison = ScriptableObject.CreateInstance<ACCColorComparison>();
+      comparison.AuthorBytes = 2 * 1048576;
+      comparison.OptimizedBytes = 1048576;
+      comparison.ComparedViews = 1;
+      comparison.WorstMeanChannelError = 2;
+      comparison.WorstOutlierPercent = .2f;
+      var edit = typeof(Window).GetMethod("SetComparisonThresholds", BindingFlags.Static | BindingFlags.NonPublic);
+      try
+      {
+        AssetDatabase.CreateAsset(comparison, path);
+        Assert.That(comparison.AcceptsOptimization, Is.False);
+        Undo.IncrementCurrentGroup();
+        edit.Invoke(null, new object[] { comparison, .5f, 2f, .25f });
+        Assert.That(comparison.AcceptsOptimization, Is.True);
+        Undo.FlushUndoRecordObjects();
+        Undo.PerformUndo();
+        Assert.That(comparison.AcceptsOptimization, Is.False);
+        Undo.PerformRedo();
+        Assert.That(comparison.AcceptsOptimization, Is.True);
+        AssetDatabase.SaveAssetIfDirty(comparison);
+        Resources.UnloadAsset(comparison);
+        comparison = AssetDatabase.LoadAssetAtPath<ACCColorComparison>(path);
+        Assert.That(new[] { comparison.MinimumSavingMiB, comparison.MaximumMeanChannelError, comparison.MaximumOutlierPercent },
+          Is.EqualTo(new[] { .5f, 2f, .25f }));
+        edit.Invoke(null, new object[] { comparison, -5f, 300f, 120f });
+        Assert.That(new[] { comparison.MinimumSavingMiB, comparison.MaximumMeanChannelError, comparison.MaximumOutlierPercent },
+          Is.EqualTo(new[] { 0f, 255f, 100f }));
+      }
+      finally { AssetDatabase.DeleteAsset(path); }
+    }
+
+    [Test]
     public void SourceShaderAcceptsColorOnlyAndRejectsOtherState()
     {
       var shader = Shader.Find("Standard");

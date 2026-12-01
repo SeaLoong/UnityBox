@@ -3,6 +3,14 @@
   "schema": 3,
   "supplemental_patch_runs": [
     {
+      "scope": "ACC 0.6.2 inline threshold edits, immediate decision, undo/redo, saved asset reload and range limits",
+      "date_local": "2026-12-01",
+      "package_git_tree": "d143f7454d6b0c6b6235304b8be85d0e2169b466",
+      "vrc_ma_ndmf_liltoon_including_core": { "passed": 127, "failed": 0, "skipped": 0 },
+      "environment": "Unity 2022.3.22f1, Windows D3D11, SDK 3.10.6, MA 1.19.0, NDMF 1.15.1, lilToon 2.4.1",
+      "full_xml_sha256": "ec07b8c6a5ebcdb2310d708da2d2c3ad4fe4ff33e3b2543110064949ea91a2f3"
+    },
+    {
       "scope": "ACC 0.6.1 measured color optimization thresholds",
       "date_local": "2026-12-01",
       "package_git_tree": "0a767583692a5015a62e5c419d8929be92ba1438",
